@@ -1,0 +1,27 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "preferredVersions": {
+    "php": "8.3",
+    "wp": "7.2"
+  },
+  "landingPage": "/",
+  "login": true,
+  "siteOptions": {
+    "blogname": "Chad Underwood",
+    "blogdescription": "Personal site \u2014 writing, work, and a small corner of the internet."
+  },
+  "steps": [
+    {
+      "step": "activateTheme",
+      "themeFolderName": "chad-personal"
+    },
+    {
+      "step": "activatePlugin",
+      "pluginPath": "chad-personal-core/chad-personal-core.php"
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require '/wordpress/wp-load.php'; $pages = [ ['slug' => 'home', 'title' => 'Home', 'content' => ''], ['slug' => 'work', 'title' => 'Work', 'content' => '<p>Work fixture page.</p>'], ['slug' => 'now', 'title' => 'Now', 'content' => '<p>Now fixture page.</p>'], ['slug' => 'colophon', 'title' => 'Colophon', 'content' => '<p>Colophon fixture page.</p>'] ]; $home_id = 0; foreach ($pages as $p) {   $existing = get_page_by_path($p['slug']);   $id = $existing ? $existing->ID : wp_insert_post(['post_type' => 'page', 'post_status' => 'publish', 'post_name' => $p['slug'], 'post_title' => $p['title'], 'post_content' => $p['content']]);   if ($p['slug'] === 'home') { $home_id = $id; } } update_option('show_on_front', 'page'); update_option('page_on_front', $home_id); $essay = get_page_by_path('hello-essay', OBJECT, 'post'); if (!$essay) {   wp_insert_post(['post_type' => 'post', 'post_status' => 'publish', 'post_name' => 'hello-essay', 'post_title' => 'Hello Essay', 'post_content' => '<p>Single essay Playground fixture for /essays/hello-essay/ verification.</p>']); } global $wp_rewrite; $wp_rewrite->set_permalink_structure('/essays/%postname%/'); if (function_exists('chad_personal_essays_rewrite')) { chad_personal_essays_rewrite(); } if (function_exists('chad_personal_essays_feed_rewrite')) { chad_personal_essays_feed_rewrite(); } flush_rewrite_rules(true); "
+    }
+  ]
+}
